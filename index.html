@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aether AI — Residência Interativa & Economia Energética</title>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
@@ -42,7 +42,7 @@
 
     .loader-logo {
       font-family: 'Anton', sans-serif;
-      font-size: clamp(3rem, 10vw, 4.2rem);
+      font-size: 4.2rem;
       letter-spacing: 4px;
       color: var(--cyan);
       text-shadow: 0 0 35px rgba(0, 245, 212, 0.65);
@@ -56,7 +56,7 @@
     }
 
     .loader-bar {
-      width: min(240px, 75vw);
+      width: 240px;
       height: 6px;
       background: rgba(255,255,255,0.15);
       border-radius: 999px;
@@ -193,7 +193,7 @@
       background: #fff;
     }
 
-    /* PALCO PRINCIPAL PINADO (ALTURA AJUSTADA SEM ESPAÇOS MORTOS) */
+    /* PALCO PRINCIPAL PINADO (ALTURA COMPACTA SEM ESPAÇOS VAZIOS) */
     .scrolly-wrapper {
       height: 250vh;
       position: relative;
@@ -315,7 +315,7 @@
       overflow: hidden;
       white-space: nowrap;
       font-family: 'Anton', sans-serif;
-      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      font-size: 2.3rem;
       letter-spacing: 2px;
       position: relative;
       z-index: 20;
@@ -339,7 +339,7 @@
       position: relative;
       z-index: 20;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 48px;
       align-items: center;
     }
@@ -483,7 +483,7 @@
       opacity: 0.9;
     }
 
-    /* PÁGINA INTERNA DE INFORMAÇÃO DE CADA MÓDULO (SEM ESPAÇO SOBRANDO EMBAIXO) */
+    /* PÁGINA INTERNA DE INFORMAÇÃO DE CADA MÓDULO */
     .module-page {
       position: fixed;
       inset: 0;
@@ -509,7 +509,6 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 16px;
     }
 
@@ -555,7 +554,7 @@
 
     .module-hero h1 {
       font-family: 'Anton', sans-serif;
-      font-size: clamp(2.6rem, 7vw, 5.5rem);
+      font-size: clamp(3rem, 7vw, 5.5rem);
       line-height: 0.95;
       text-transform: uppercase;
       margin-bottom: 18px;
@@ -572,7 +571,7 @@
       max-width: 1120px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 24px;
     }
 
@@ -644,150 +643,6 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 16px;
-    }
-
-    /* =========================================================
-       AJUSTES RESPONSIVOS & ARREDONDADOS PARA CELULAR (MOBILE)
-       ========================================================= */
-    @media (max-width: 768px) {
-      .scrolly-wrapper {
-        height: 210vh;
-      }
-
-      header {
-        padding: 16px 20px;
-      }
-
-      .brand {
-        font-size: 1.45rem;
-      }
-
-      .header-tag {
-        font-size: 0.72rem;
-        max-width: 150px;
-        line-height: 1.25;
-      }
-
-      .giant-bg-text {
-        font-size: clamp(3.6rem, 15.5vw, 6.2rem);
-        line-height: 0.92;
-        padding: 0 5vw;
-      }
-
-      .floating-house {
-        width: min(300px, 72vw);
-      }
-
-      .floating-house img {
-        border-radius: 32px;
-      }
-
-      .ai-core-base {
-        bottom: 13%;
-        width: 90vw;
-        padding: 16px 20px;
-        border-radius: 28px;
-      }
-
-      .ai-core-base span {
-        font-size: 1.6rem;
-      }
-
-      .ai-core-base small {
-        font-size: 0.8rem;
-      }
-
-      .autopilot-hud {
-        left: 50%;
-        right: auto;
-        transform: translateX(-50%);
-        bottom: 16px;
-        width: calc(100vw - 32px);
-        max-width: 390px;
-        padding: 10px 16px;
-        border-radius: 999px;
-        justify-content: space-between;
-        gap: 10px;
-      }
-
-      .autopilot-text {
-        font-size: 0.78rem;
-      }
-
-      .autopilot-btn {
-        padding: 7px 13px;
-        font-size: 0.75rem;
-      }
-
-      .manifesto-section {
-        padding: 60px 20px;
-        gap: 28px;
-      }
-
-      .formula-box {
-        padding: 26px 22px;
-        border-radius: 28px;
-      }
-
-      .formula-box h3 {
-        font-size: 1.2rem;
-      }
-
-      .cards-showcase {
-        padding: 60px 20px 84px;
-      }
-
-      .cards-grid {
-        grid-template-columns: 1fr;
-        gap: 20px;
-      }
-
-      .product-card {
-        min-height: 300px;
-        padding: 28px 24px;
-        border-radius: 30px;
-      }
-
-      .product-card h3 {
-        font-size: 2.1rem;
-      }
-
-      .module-page {
-        padding: 24px 18px 76px;
-      }
-
-      .module-topbar {
-        margin-bottom: 20px;
-      }
-
-      .module-topbar span {
-        font-size: 0.75rem;
-      }
-
-      .module-hero {
-        padding: 28px 22px;
-        border-radius: 28px;
-        margin-bottom: 20px;
-      }
-
-      .module-hero p {
-        font-size: 1.02rem;
-      }
-
-      .info-panel,
-      .example-callout {
-        padding: 24px 20px;
-        border-radius: 26px;
-      }
-
-      .module-nav-footer {
-        flex-direction: column;
-      }
-
-      .module-nav-footer .back-btn {
-        width: 100%;
-        justify-content: center;
-      }
     }
   </style>
 </head>
@@ -1366,12 +1221,6 @@
     window.addEventListener("wheel", () => {
       if (autoPhase === "SCROLL_DOWN" || autoPhase === "SCROLL_UP" || autoPhase === "COUNTDOWN") {
         pauseAutopilot("Pausado (scroll manual)");
-      }
-    }, { passive: true });
-
-    window.addEventListener("touchmove", () => {
-      if (autoPhase === "SCROLL_DOWN" || autoPhase === "SCROLL_UP" || autoPhase === "COUNTDOWN") {
-        pauseAutopilot("Pausado (toque manual)");
       }
     }, { passive: true });
 
