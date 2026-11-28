@@ -20,7 +20,7 @@
       background: var(--bg-dark);
       color: #fff;
       font-family: 'Space Grotesk', sans-serif;
-      overflow-x: hidden;
+      overflow-x: clip;
       width: 100%;
     }
 
@@ -193,7 +193,7 @@
       background: #fff;
     }
 
-    /* PALCO PRINCIPAL PINADO (ALTURA COMPACTA SEM ESPAÇOS VAZIOS) */
+    /* PALCO PRINCIPAL PINADO */
     .scrolly-wrapper {
       height: 250vh;
       position: relative;
@@ -247,7 +247,6 @@
       will-change: transform;
     }
 
-    /* DEIXA A FOTO 100% RETA EM PÉ COM CANTOS ARREDONDADOS */
     .floating-house img {
       width: 100%;
       height: auto;
@@ -256,7 +255,7 @@
       transform: rotate(-90deg);
     }
 
-    /* NÚCLEO AETHER AI (ONDE A RESIDÊNCIA ENCAIXA NO SCROLL) */
+    /* NÚCLEO AETHER AI */
     .ai-core-base {
       position: absolute;
       bottom: 6%;
@@ -291,7 +290,7 @@
       margin-top: 6px;
     }
 
-    /* PARTÍCULAS DE ENERGIA NA FRENTE DE TUDO (PARALLAX 3D) */
+    /* PARTÍCULAS DE ENERGIA NA FRENTE DE TUDO */
     .particle {
       position: absolute;
       z-index: 10;
@@ -331,7 +330,7 @@
       100% { transform: translateX(-50%); }
     }
 
-    /* SEÇÃO EDITORIAL CLARA (PROPÓSITO + CÁLCULO REAL DO PROJETO) */
+    /* SEÇÃO EDITORIAL CLARA */
     .manifesto-section {
       background: #f4f7fb;
       color: #0b192c;
@@ -386,15 +385,20 @@
       font-size: 0.95rem;
     }
 
-    /* GRID FINAL DE CARDS COLORIDOS (CLICÁVEIS) */
+    /* GRID FINAL DE CARDS COLORIDOS (OCUPA A TELA TODA SEM BURACO PRETO) */
     .cards-showcase {
       background: #030914;
-      padding: 80px 6vw 90px;
+      min-height: 100vh;
+      padding: 72px 6vw 110px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
       position: relative;
       z-index: 20;
     }
 
     .cards-intro {
+      width: 100%;
       max-width: 1280px;
       margin: 0 auto 36px;
       display: flex;
@@ -418,8 +422,9 @@
     }
 
     .cards-grid {
+      width: 100%;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(4, 1fr);
       gap: 24px;
       max-width: 1280px;
       margin: 0 auto;
@@ -428,7 +433,7 @@
     .product-card {
       border-radius: 30px;
       padding: 36px 28px;
-      min-height: 390px;
+      min-height: 400px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -571,7 +576,7 @@
       max-width: 1120px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(2, 1fr);
       gap: 24px;
     }
 
@@ -641,7 +646,6 @@
       margin: 28px auto 0;
       display: flex;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 16px;
     }
   </style>
@@ -682,13 +686,13 @@
         <img src="aether.png" alt="Maquete Residencial Aether AI">
       </div>
 
-      <!-- NÚCLEO AETHER AI (ONDE A RESIDÊNCIA ENCAIXA NO SCROLL) -->
+      <!-- NÚCLEO AETHER AI -->
       <div class="ai-core-base" id="aiCore">
         <span>NÚCLEO AETHER AI</span>
         <small>Uma residência de exemplo para compreender escolhas e planejar hábitos</small>
       </div>
 
-      <!-- PARTÍCULAS DE ENERGIA NA FRENTE (PARALLAX 3D) -->
+      <!-- PARTÍCULAS DE ENERGIA NA FRENTE -->
       <div class="particle p1"></div>
       <div class="particle p2"></div>
       <div class="particle p3"></div>
@@ -705,7 +709,7 @@
     </div>
   </div>
 
-  <!-- 4. SEÇÃO EDITORIAL CLARA (PROPÓSITO + CÁLCULO REAL DO PROJETO) -->
+  <!-- 4. SEÇÃO EDITORIAL CLARA -->
   <section class="manifesto-section">
     <div>
       <h2>DO CONSUMO<br>INVISÍVEL À<br>META REAL</h2>
@@ -829,7 +833,7 @@
       }
     });
 
-    // TIMELINE PRINCIPAL SEM ESPAÇOS VAZIOS ENTRE AS CENAS
+    // TIMELINE PRINCIPAL
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: "#scrolly",
@@ -1074,6 +1078,12 @@
       tourTimer = null;
     }
 
+    function getTargetBottomScroll() {
+      const modulosEl = document.getElementById("modulos");
+      const maxDocScroll = document.documentElement.scrollHeight - window.innerHeight;
+      return Math.min(modulosEl.offsetTop, maxDocScroll);
+    }
+
     function startCountdown(seconds = 3) {
       clearAllTimers();
       hideModulePage();
@@ -1088,8 +1098,7 @@
         } else {
           clearInterval(countdownTimer);
           countdownTimer = null;
-          const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-          if (window.scrollY >= maxScroll - 30) {
+          if (window.scrollY >= getTargetBottomScroll() - 20) {
             startModulesTour();
           } else {
             autoPhase = "SCROLL_DOWN";
@@ -1182,10 +1191,11 @@
 
     function autoScrollLoop() {
       if (autoPhase === "SCROLL_DOWN") {
-        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const targetScroll = getTargetBottomScroll();
         window.scrollBy(0, 1.85);
 
-        if (window.scrollY >= maxScroll - 4) {
+        if (window.scrollY >= targetScroll - 4) {
+          window.scrollTo(0, targetScroll);
           startModulesTour();
         }
       } else if (autoPhase === "TOUR_MODULES") {
