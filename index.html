@@ -104,13 +104,13 @@
       display: inline-block;
     }
 
-    /* HUD DE CONTAGEM REGRESSIVA & PILOTO AUTOMÁTICO (ACIMA DO MODAL) */
+    /* HUD DE CONTAGEM REGRESSIVA & PILOTO AUTOMÁTICO */
     .autopilot-hud {
       position: fixed;
       bottom: 24px;
       right: 24px;
       z-index: 700;
-      background: rgba(3, 9, 20, 0.9);
+      background: rgba(3, 9, 20, 0.92);
       backdrop-filter: blur(14px);
       border: 1px solid rgba(0, 245, 212, 0.45);
       padding: 12px 20px;
@@ -463,7 +463,7 @@
       background: #030914;
       z-index: 500;
       overflow-y: auto;
-      padding: 40px 6vw 110px;
+      padding: 40px 6vw 120px;
       transform: translateY(100%);
       opacity: 0;
       pointer-events: none;
@@ -478,7 +478,7 @@
 
     .module-topbar {
       max-width: 1120px;
-      margin: 0 auto 48px;
+      margin: 0 auto 40px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -509,8 +509,8 @@
 
     .module-hero {
       max-width: 1120px;
-      margin: 0 auto 48px;
-      padding: 48px;
+      margin: 0 auto 36px;
+      padding: 44px;
       border-radius: 32px;
       position: relative;
       overflow: hidden;
@@ -1013,14 +1013,15 @@
     // =========================================================
     // PILOTO AUTOMÁTICO COMPLETO:
     // 1. Contagem regressiva (3s)
-    // 2. Desce até os 4 cards
-    // 3. Entra em cada um dos 4 módulos por 15 segundos
-    // 4. Sai e sobe de volta até o início mais devagar
+    // 2. Descida BEM DEVAGAR para ler a maquete e a seção do meio
+    // 3. Entra em cada módulo por 15s e rola a tela inteira até embaixo
+    // 4. Sai e sobe de volta até o início
     // =========================================================
     let autoPhase = "IDLE"; // IDLE | COUNTDOWN | SCROLL_DOWN | TOUR_MODULES | SCROLL_UP
     let countdownTimer = null;
     let tourTimer = null;
     let topHoldFrames = 0;
+    let moduleScrollMode = "HOLD_TOP"; // HOLD_TOP | DOWN | HOLD_BOTTOM | UP
 
     const statusDot = document.getElementById("statusDot");
     const autopilotText = document.getElementById("autopilotText");
@@ -1058,13 +1059,12 @@
         } else {
           clearInterval(countdownTimer);
           countdownTimer = null;
-          // Se já estiver lá embaixo nos cards, inicia o tour direto; senão desce
           const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
           if (window.scrollY >= maxScroll - 30) {
             startModulesTour();
           } else {
             autoPhase = "SCROLL_DOWN";
-            updateHudUI(`Apresentação • <strong>Descendo</strong>`, false);
+            updateHudUI(`Apresentação • <strong>Descendo devagar</strong>`, false);
           }
         }
       }, 1000);
@@ -1079,9 +1079,8 @@
         if (autoPhase !== "TOUR_MODULES") return;
 
         if (modIndex >= moduleOrder.length) {
-          // Terminou os 4 módulos: fecha e começa a subir mais devagar
           hideModulePage();
-          updateHudUI(`Tour concluído • <strong>Subindo devagar...</strong>`, false);
+          updateHudUI(`Tour concluído • <strong>Subindo...</strong>`, false);
           setTimeout(() => {
             if (autoPhase === "TOUR_MODULES") {
               autoPhase = "SCROLL_UP";
@@ -1095,6 +1094,7 @@
         renderModuleContent(key);
 
         let secLeft = 15;
+        moduleScrollMode = "HOLD_TOP";
         updateHudUI(`${info.shortName} (${modIndex + 1}/4) • <strong>${secLeft}s</strong>`, false);
 
         tourTimer = setInterval(() => {
@@ -1105,19 +1105,18 @@
 
           secLeft--;
 
-          // Faz uma rolagem suave dentro da página do módulo para mostrar o exemplo prático
-          const modPage = document.getElementById("modulePage");
-          if (secLeft <= 11 && secLeft >= 5) {
-            modPage.scrollBy({ top: 38, behavior: "smooth" });
-          } else if (secLeft === 3) {
-            modPage.scrollTo({ top: 0, behavior: "smooth" });
-          }
+          // Controla a rolagem interna completa da página do módulo:
+          // 15s-13s: lê o topo | 12s-7s: desce até o final | 6s-4s: lê o exemplo prático lá embaixo | 3s-1s: sobe ao topo
+          if (secLeft === 12) moduleScrollMode = "DOWN";
+          else if (secLeft === 6) moduleScrollMode = "HOLD_BOTTOM";
+          else if (secLeft === 3) moduleScrollMode = "UP";
 
           if (secLeft > 0) {
             updateHudUI(`${info.shortName} (${modIndex + 1}/4) • <strong>${secLeft}s</strong>`, false);
           } else {
             clearInterval(tourTimer);
             tourTimer = null;
+            moduleScrollMode = "HOLD_TOP";
             hideModulePage();
             modIndex++;
 
@@ -1133,7 +1132,6 @@
         }, 1000);
       }
 
-      // Pausa breve de 1s mostrando os 4 cards antes de abrir o primeiro
       updateHudUI(`Abrindo módulos em <strong>1s</strong>...`, false);
       setTimeout(() => {
         if (autoPhase === "TOUR_MODULES") runNextModule();
@@ -1143,6 +1141,7 @@
     function pauseAutopilot(reason = "Modo Auto-Play pausado") {
       clearAllTimers();
       autoPhase = "IDLE";
+      moduleScrollMode = "HOLD_TOP";
       updateHudUI(reason, true);
     }
 
@@ -1154,27 +1153,39 @@
       }
     }
 
-    // Loop contínuo de scroll (descida normal e subida mais devagar)
+    // Loop contínuo de animação (60fps)
     function autoScrollLoop() {
       if (autoPhase === "SCROLL_DOWN") {
         const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        window.scrollBy(0, 3.4); // Velocidade de descida
+        // Velocidade bem mais devagar (1.15px/frame) para dar tempo de ler toda a maquete e a seção do meio
+        window.scrollBy(0, 1.15);
 
         if (window.scrollY >= maxScroll - 4) {
           startModulesTour();
+        }
+      } else if (autoPhase === "TOUR_MODULES") {
+        const modPage = document.getElementById("modulePage");
+        const maxModScroll = modPage.scrollHeight - modPage.clientHeight;
+
+        if (maxModScroll > 0) {
+          if (moduleScrollMode === "DOWN" && modPage.scrollTop < maxModScroll) {
+            modPage.scrollTop += Math.max(1.5, maxModScroll / 300);
+          } else if (moduleScrollMode === "UP" && modPage.scrollTop > 0) {
+            modPage.scrollTop -= Math.max(2.2, maxModScroll / 160);
+          }
         }
       } else if (autoPhase === "SCROLL_UP") {
         if (topHoldFrames > 0) {
           topHoldFrames--;
           if (topHoldFrames === 0) {
             autoPhase = "SCROLL_DOWN";
-            updateHudUI(`Apresentação • <strong>Descendo</strong>`, false);
+            updateHudUI(`Apresentação • <strong>Descendo devagar</strong>`, false);
           }
         } else {
-          window.scrollBy(0, -1.7); // Subida bem mais devagar e suave até o topo
+          window.scrollBy(0, -1.5); // Subida suave até o topo
 
           if (window.scrollY <= 3) {
-            topHoldFrames = 120; // Segura 2s no topo antes de descer novamente
+            topHoldFrames = 150; // Segura 2.5s no topo antes de reiniciar
             updateHudUI(`No topo • <strong>Reiniciando ciclo...</strong>`, false);
           }
         }
@@ -1182,7 +1193,7 @@
       requestAnimationFrame(autoScrollLoop);
     }
 
-    // Pausa automaticamente se você usar a rodinha do mouse fora de um módulo
+    // Pausa automaticamente se você usar a rodinha do mouse
     window.addEventListener("wheel", () => {
       if (autoPhase === "SCROLL_DOWN" || autoPhase === "SCROLL_UP" || autoPhase === "COUNTDOWN") {
         pauseAutopilot("Pausado (scroll manual)");
@@ -1193,7 +1204,6 @@
       if (e.key === "Escape") manualCloseModule();
     });
 
-    // Inicia automaticamente após a tela de abertura
     window.addEventListener("load", () => {
       setTimeout(() => {
         startCountdown(3);
