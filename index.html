@@ -104,6 +104,74 @@
       display: inline-block;
     }
 
+    /* HUD DE CONTAGEM REGRESSIVA & PILOTO AUTOMÁTICO (APRESENTAÇÃO) */
+    .autopilot-hud {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 400;
+      background: rgba(3, 9, 20, 0.85);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 245, 212, 0.4);
+      padding: 12px 20px;
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      animation: blinkDot 1.2s infinite;
+    }
+
+    .status-dot.paused {
+      background: #f59e0b;
+      box-shadow: 0 0 10px #f59e0b;
+      animation: none;
+    }
+
+    @keyframes blinkDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .autopilot-text {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #e2e8f0;
+    }
+
+    .autopilot-text strong {
+      color: var(--cyan);
+      font-size: 0.95rem;
+    }
+
+    .autopilot-btn {
+      background: var(--cyan);
+      color: #030914;
+      border: none;
+      padding: 7px 15px;
+      border-radius: 30px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .autopilot-btn:hover {
+      transform: scale(1.06);
+      background: #fff;
+    }
+
     /* PALCO PRINCIPAL PINADO (SCROLL INTERATIVO) */
     .scrolly-wrapper {
       height: 480vh;
@@ -294,7 +362,7 @@
     /* GRID FINAL DE CARDS COLORIDOS (CLICÁVEIS) */
     .cards-showcase {
       background: #030914;
-      padding: 100px 6vw;
+      padding: 100px 6vw 130px;
       position: relative;
       z-index: 20;
     }
@@ -566,6 +634,13 @@
     <div style="font-weight: 700; letter-spacing: 1px; font-size: 0.9rem;">GTI • PLANEJAMENTO ENERGÉTICO</div>
   </header>
 
+  <!-- CONTROLE DE APRESENTAÇÃO AUTOMÁTICA + CONTAGEM REGRESSIVA -->
+  <div class="autopilot-hud" id="autopilotHud">
+    <div class="status-dot" id="statusDot"></div>
+    <div class="autopilot-text" id="autopilotText">Iniciando em <strong>3s</strong>...</div>
+    <button class="autopilot-btn" id="autopilotBtn" onclick="toggleAutopilot()">Pausar</button>
+  </div>
+
   <!-- 2. PALCO PRINCIPAL COM ANIMAÇÃO PRESA NO SCROLL -->
   <section class="scrolly-wrapper" id="scrolly">
     <div class="sticky-viewport" id="viewport">
@@ -785,7 +860,110 @@
       duration: 0.9
     }, "<0.3");
 
-    // CONTEÚDO DAS 4 PÁGINAS DE DETALHES (BASEADO NO PROJETO AETHER AI)
+    // =========================================================
+    // PILOTO AUTOMÁTICO COM CONTAGEM REGRESSIVA (DESCER E SUBIR)
+    // =========================================================
+    let isAutoPlaying = false;
+    let direction = 1; // 1 = descendo, -1 = subindo
+    let countdownTimer = null;
+    let pauseHoldFrames = 0;
+
+    const statusDot = document.getElementById("statusDot");
+    const autopilotText = document.getElementById("autopilotText");
+    const autopilotBtn = document.getElementById("autopilotBtn");
+
+    function updateHudUI(textHtml, paused = false) {
+      autopilotText.innerHTML = textHtml;
+      if (paused) {
+        statusDot.classList.add("paused");
+        autopilotBtn.textContent = "▶ Auto-Play";
+      } else {
+        statusDot.classList.remove("paused");
+        autopilotBtn.textContent = "Pausar";
+      }
+    }
+
+    function startCountdown(seconds = 3) {
+      clearInterval(countdownTimer);
+      let remaining = seconds;
+      updateHudUI(`Apresentação em <strong>${remaining}s</strong>...`, false);
+
+      countdownTimer = setInterval(() => {
+        remaining--;
+        if (remaining > 0) {
+          updateHudUI(`Apresentação em <strong>${remaining}s</strong>...`, false);
+        } else {
+          clearInterval(countdownTimer);
+          isAutoPlaying = true;
+          updateHudUI(`Modo Apresentação • <strong>Descendo</strong>`, false);
+        }
+      }, 1000);
+    }
+
+    function pauseAutopilot(reason = "Pausado (controle manual)") {
+      clearInterval(countdownTimer);
+      isAutoPlaying = false;
+      updateHudUI(reason, true);
+    }
+
+    function toggleAutopilot() {
+      if (isAutoPlaying || countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+        pauseAutopilot("Modo Auto-Play pausado");
+      } else {
+        startCountdown(2);
+      }
+    }
+
+    // Loop suave de animação (60fps) para descer e subir automaticamente
+    function autoScrollLoop() {
+      if (isAutoPlaying) {
+        if (pauseHoldFrames > 0) {
+          pauseHoldFrames--;
+        } else {
+          const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+          const speed = direction === 1 ? 3.2 : 4.5; // Velocidade cinematográfica
+
+          window.scrollBy(0, speed * direction);
+
+          // Chegou no final (cards coloridos): segura 2.5 segundos e começa a subir
+          if (direction === 1 && window.scrollY >= maxScroll - 4) {
+            direction = -1;
+            pauseHoldFrames = 150; // ~2.5s de pausa para exibir os cards
+            updateHudUI(`Modo Apresentação • <strong>Subindo</strong>`, false);
+          }
+          // Voltou ao topo: segura 2 segundos e desce de novo
+          else if (direction === -1 && window.scrollY <= 4) {
+            direction = 1;
+            pauseHoldFrames = 120; // ~2s de pausa no topo
+            updateHudUI(`Modo Apresentação • <strong>Descendo</strong>`, false);
+          }
+        }
+      }
+      requestAnimationFrame(autoScrollLoop);
+    }
+
+    // Pausa automaticamente se você mexer a rodinha do mouse ou tocar na tela
+    window.addEventListener("wheel", () => {
+      if (isAutoPlaying) pauseAutopilot("Pausado (scroll manual)");
+    }, { passive: true });
+
+    window.addEventListener("touchstart", () => {
+      if (isAutoPlaying) pauseAutopilot("Pausado (toque manual)");
+    }, { passive: true });
+
+    // Inicia a contagem regressiva logo após o loader de abertura sumir
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        startCountdown(3);
+        requestAnimationFrame(autoScrollLoop);
+      }, 1600);
+    });
+
+    // =========================================================
+    // CONTEÚDO DAS 4 PÁGINAS DE DETALHES
+    // =========================================================
     const modulesData = {
       residencia: {
         tag: "MÓDULO 01 • THREE.JS & BLUEPRINT3D MODERN",
@@ -878,6 +1056,7 @@
     };
 
     function openModule(key) {
+      pauseAutopilot("Pausado (lendo módulo)");
       const data = modulesData[key];
       const page = document.getElementById("modulePage");
       const hero = document.getElementById("modHero");
@@ -916,7 +1095,6 @@
       document.body.style.overflow = "";
     }
 
-    // Permite fechar a página interna apertando ESC no teclado
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeModule();
     });
