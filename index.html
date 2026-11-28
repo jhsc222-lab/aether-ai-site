@@ -104,21 +104,21 @@
       display: inline-block;
     }
 
-    /* HUD DE CONTAGEM REGRESSIVA & PILOTO AUTOMÁTICO (APRESENTAÇÃO) */
+    /* HUD DE CONTAGEM REGRESSIVA & PILOTO AUTOMÁTICO (ACIMA DO MODAL) */
     .autopilot-hud {
       position: fixed;
       bottom: 24px;
       right: 24px;
-      z-index: 400;
-      background: rgba(3, 9, 20, 0.85);
+      z-index: 700;
+      background: rgba(3, 9, 20, 0.9);
       backdrop-filter: blur(14px);
-      border: 1px solid rgba(0, 245, 212, 0.4);
+      border: 1px solid rgba(0, 245, 212, 0.45);
       padding: 12px 20px;
       border-radius: 50px;
       display: flex;
       align-items: center;
       gap: 14px;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
     }
 
     .status-dot {
@@ -362,7 +362,7 @@
     /* GRID FINAL DE CARDS COLORIDOS (CLICÁVEIS) */
     .cards-showcase {
       background: #030914;
-      padding: 100px 6vw 130px;
+      padding: 100px 6vw 140px;
       position: relative;
       z-index: 20;
     }
@@ -463,7 +463,7 @@
       background: #030914;
       z-index: 500;
       overflow-y: auto;
-      padding: 40px 6vw 90px;
+      padding: 40px 6vw 110px;
       transform: translateY(100%);
       opacity: 0;
       pointer-events: none;
@@ -700,7 +700,7 @@
     </div>
 
     <div class="cards-grid">
-      <div class="product-card card-cyan" onclick="openModule('residencia')">
+      <div class="product-card card-cyan" onclick="manualOpenModule('residencia')">
         <div>
           <span class="tag">01 • THREE.JS & BLUEPRINT3D</span>
           <h3>RESIDÊNCIA<br>INTERATIVA</h3>
@@ -709,7 +709,7 @@
         <div class="card-cta">Ver detalhes do módulo →</div>
       </div>
 
-      <div class="product-card card-blue" onclick="openModule('assistente')">
+      <div class="product-card card-blue" onclick="manualOpenModule('assistente')">
         <div>
           <span class="tag">02 • OLLAMA + QWEN 2.5</span>
           <h3>ASSISTENTE<br>IA LOCAL</h3>
@@ -718,7 +718,7 @@
         <div class="card-cta">Ver detalhes do módulo →</div>
       </div>
 
-      <div class="product-card card-purple" onclick="openModule('economia')">
+      <div class="product-card card-purple" onclick="manualOpenModule('economia')">
         <div>
           <span class="tag">03 • METAS FINANCEIRAS</span>
           <h3>PLANO DE<br>ECONOMIA</h3>
@@ -727,7 +727,7 @@
         <div class="card-cta">Ver detalhes do módulo →</div>
       </div>
 
-      <div class="product-card card-amber" onclick="openModule('controle')">
+      <div class="product-card card-amber" onclick="manualOpenModule('controle')">
         <div>
           <span class="tag">04 • FASTAPI + SQLITE</span>
           <h3>CONTROLE &<br>VALIDAÇÃO</h3>
@@ -741,7 +741,7 @@
   <!-- PÁGINA INTERNA DINÂMICA DE INFORMAÇÕES DE CADA CARD -->
   <div class="module-page" id="modulePage">
     <div class="module-topbar">
-      <button class="back-btn" onclick="closeModule()">← Voltar para a tela inicial</button>
+      <button class="back-btn" onclick="manualCloseModule()">← Voltar para a tela inicial</button>
       <span style="font-weight: 700; letter-spacing: 1px; color: #94a3b8;">AETHER AI • DOCUMENTAÇÃO DO MÓDULO</span>
     </div>
 
@@ -769,7 +769,7 @@
     </div>
 
     <div class="module-nav-footer">
-      <button class="back-btn" onclick="closeModule()">← Voltar para todos os módulos</button>
+      <button class="back-btn" onclick="manualCloseModule()">← Voltar para todos os módulos</button>
       <button class="back-btn" id="nextModBtn">Próximo módulo →</button>
     </div>
   </div>
@@ -861,111 +861,13 @@
     }, "<0.3");
 
     // =========================================================
-    // PILOTO AUTOMÁTICO COM CONTAGEM REGRESSIVA (DESCER E SUBIR)
-    // =========================================================
-    let isAutoPlaying = false;
-    let direction = 1; // 1 = descendo, -1 = subindo
-    let countdownTimer = null;
-    let pauseHoldFrames = 0;
-
-    const statusDot = document.getElementById("statusDot");
-    const autopilotText = document.getElementById("autopilotText");
-    const autopilotBtn = document.getElementById("autopilotBtn");
-
-    function updateHudUI(textHtml, paused = false) {
-      autopilotText.innerHTML = textHtml;
-      if (paused) {
-        statusDot.classList.add("paused");
-        autopilotBtn.textContent = "▶ Auto-Play";
-      } else {
-        statusDot.classList.remove("paused");
-        autopilotBtn.textContent = "Pausar";
-      }
-    }
-
-    function startCountdown(seconds = 3) {
-      clearInterval(countdownTimer);
-      let remaining = seconds;
-      updateHudUI(`Apresentação em <strong>${remaining}s</strong>...`, false);
-
-      countdownTimer = setInterval(() => {
-        remaining--;
-        if (remaining > 0) {
-          updateHudUI(`Apresentação em <strong>${remaining}s</strong>...`, false);
-        } else {
-          clearInterval(countdownTimer);
-          isAutoPlaying = true;
-          updateHudUI(`Modo Apresentação • <strong>Descendo</strong>`, false);
-        }
-      }, 1000);
-    }
-
-    function pauseAutopilot(reason = "Pausado (controle manual)") {
-      clearInterval(countdownTimer);
-      isAutoPlaying = false;
-      updateHudUI(reason, true);
-    }
-
-    function toggleAutopilot() {
-      if (isAutoPlaying || countdownTimer) {
-        clearInterval(countdownTimer);
-        countdownTimer = null;
-        pauseAutopilot("Modo Auto-Play pausado");
-      } else {
-        startCountdown(2);
-      }
-    }
-
-    // Loop suave de animação (60fps) para descer e subir automaticamente
-    function autoScrollLoop() {
-      if (isAutoPlaying) {
-        if (pauseHoldFrames > 0) {
-          pauseHoldFrames--;
-        } else {
-          const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-          const speed = direction === 1 ? 3.2 : 4.5; // Velocidade cinematográfica
-
-          window.scrollBy(0, speed * direction);
-
-          // Chegou no final (cards coloridos): segura 2.5 segundos e começa a subir
-          if (direction === 1 && window.scrollY >= maxScroll - 4) {
-            direction = -1;
-            pauseHoldFrames = 150; // ~2.5s de pausa para exibir os cards
-            updateHudUI(`Modo Apresentação • <strong>Subindo</strong>`, false);
-          }
-          // Voltou ao topo: segura 2 segundos e desce de novo
-          else if (direction === -1 && window.scrollY <= 4) {
-            direction = 1;
-            pauseHoldFrames = 120; // ~2s de pausa no topo
-            updateHudUI(`Modo Apresentação • <strong>Descendo</strong>`, false);
-          }
-        }
-      }
-      requestAnimationFrame(autoScrollLoop);
-    }
-
-    // Pausa automaticamente se você mexer a rodinha do mouse ou tocar na tela
-    window.addEventListener("wheel", () => {
-      if (isAutoPlaying) pauseAutopilot("Pausado (scroll manual)");
-    }, { passive: true });
-
-    window.addEventListener("touchstart", () => {
-      if (isAutoPlaying) pauseAutopilot("Pausado (toque manual)");
-    }, { passive: true });
-
-    // Inicia a contagem regressiva logo após o loader de abertura sumir
-    window.addEventListener("load", () => {
-      setTimeout(() => {
-        startCountdown(3);
-        requestAnimationFrame(autoScrollLoop);
-      }, 1600);
-    });
-
-    // =========================================================
     // CONTEÚDO DAS 4 PÁGINAS DE DETALHES
     // =========================================================
+    const moduleOrder = ["residencia", "assistente", "economia", "controle"];
+
     const modulesData = {
       residencia: {
+        shortName: "01 • Residência 3D",
         tag: "MÓDULO 01 • THREE.JS & BLUEPRINT3D MODERN",
         title: "Residência Interativa 3D",
         lead: "Um ambiente visual onde o usuário escolhe entre casa ou apartamento, cria cômodos personalizados e enxerga o impacto energético de cada aparelho em tempo real.",
@@ -988,6 +890,7 @@
         nextLabel: "02 • Assistente IA Local →"
       },
       assistente: {
+        shortName: "02 • Assistente IA",
         tag: "MÓDULO 02 • OLLAMA + QWEN 2.5 (3B)",
         title: "Assistente de IA Local",
         lead: "Converse em linguagem natural para montar cômodos, adicionar equipamentos e tirar dúvidas sobre consumo sem depender de APIs pagas ou externas.",
@@ -1010,6 +913,7 @@
         nextLabel: "03 • Meu Plano de Economia →"
       },
       economia: {
+        shortName: "03 • Plano de Economia",
         tag: "MÓDULO 03 • PLANEJAMENTO & METAS FINANCEIRAS",
         title: "Meu Plano de Economia",
         lead: "Transforme a intenção de economizar energia em metas mensais e anuais claras, acompanhadas por gráficos e orientações práticas.",
@@ -1032,6 +936,7 @@
         nextLabel: "04 • Controle & Validação →"
       },
       controle: {
+        shortName: "04 • Controle & Dados",
         tag: "MÓDULO 04 • PYTHON + FASTAPI + SQLITE",
         title: "Controle, Validação & Dados",
         lead: "Arquitetura de backend segura que impede operações inválidas da IA, garante persistência dos dados e permite exportar plantas em JSON.",
@@ -1055,8 +960,7 @@
       }
     };
 
-    function openModule(key) {
-      pauseAutopilot("Pausado (lendo módulo)");
+    function renderModuleContent(key) {
       const data = modulesData[key];
       const page = document.getElementById("modulePage");
       const hero = document.getElementById("modHero");
@@ -1081,8 +985,9 @@
       const nextBtn = document.getElementById("nextModBtn");
       nextBtn.textContent = data.nextLabel;
       nextBtn.onclick = () => {
+        pauseAutopilot("Pausado (navegação manual)");
         page.scrollTo({ top: 0, behavior: "smooth" });
-        openModule(data.next);
+        renderModuleContent(data.next);
       };
 
       page.scrollTop = 0;
@@ -1090,13 +995,210 @@
       document.body.style.overflow = "hidden";
     }
 
-    function closeModule() {
+    function hideModulePage() {
       document.getElementById("modulePage").classList.remove("active");
       document.body.style.overflow = "";
     }
 
+    function manualOpenModule(key) {
+      pauseAutopilot("Pausado (lendo módulo)");
+      renderModuleContent(key);
+    }
+
+    function manualCloseModule() {
+      pauseAutopilot("Modo Auto-Play pausado");
+      hideModulePage();
+    }
+
+    // =========================================================
+    // PILOTO AUTOMÁTICO COMPLETO:
+    // 1. Contagem regressiva (3s)
+    // 2. Desce até os 4 cards
+    // 3. Entra em cada um dos 4 módulos por 15 segundos
+    // 4. Sai e sobe de volta até o início mais devagar
+    // =========================================================
+    let autoPhase = "IDLE"; // IDLE | COUNTDOWN | SCROLL_DOWN | TOUR_MODULES | SCROLL_UP
+    let countdownTimer = null;
+    let tourTimer = null;
+    let topHoldFrames = 0;
+
+    const statusDot = document.getElementById("statusDot");
+    const autopilotText = document.getElementById("autopilotText");
+    const autopilotBtn = document.getElementById("autopilotBtn");
+
+    function updateHudUI(textHtml, paused = false) {
+      autopilotText.innerHTML = textHtml;
+      if (paused) {
+        statusDot.classList.add("paused");
+        autopilotBtn.textContent = "▶ Auto-Play";
+      } else {
+        statusDot.classList.remove("paused");
+        autopilotBtn.textContent = "Pausar";
+      }
+    }
+
+    function clearAllTimers() {
+      clearInterval(countdownTimer);
+      clearInterval(tourTimer);
+      countdownTimer = null;
+      tourTimer = null;
+    }
+
+    function startCountdown(seconds = 3) {
+      clearAllTimers();
+      hideModulePage();
+      autoPhase = "COUNTDOWN";
+      let remaining = seconds;
+      updateHudUI(`Apresentação em <strong>${remaining}s</strong>...`, false);
+
+      countdownTimer = setInterval(() => {
+        remaining--;
+        if (remaining > 0) {
+          updateHudUI(`Apresentação em <strong>${remaining}s</strong>...`, false);
+        } else {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+          // Se já estiver lá embaixo nos cards, inicia o tour direto; senão desce
+          const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+          if (window.scrollY >= maxScroll - 30) {
+            startModulesTour();
+          } else {
+            autoPhase = "SCROLL_DOWN";
+            updateHudUI(`Apresentação • <strong>Descendo</strong>`, false);
+          }
+        }
+      }, 1000);
+    }
+
+    function startModulesTour() {
+      clearAllTimers();
+      autoPhase = "TOUR_MODULES";
+      let modIndex = 0;
+
+      function runNextModule() {
+        if (autoPhase !== "TOUR_MODULES") return;
+
+        if (modIndex >= moduleOrder.length) {
+          // Terminou os 4 módulos: fecha e começa a subir mais devagar
+          hideModulePage();
+          updateHudUI(`Tour concluído • <strong>Subindo devagar...</strong>`, false);
+          setTimeout(() => {
+            if (autoPhase === "TOUR_MODULES") {
+              autoPhase = "SCROLL_UP";
+            }
+          }, 900);
+          return;
+        }
+
+        const key = moduleOrder[modIndex];
+        const info = modulesData[key];
+        renderModuleContent(key);
+
+        let secLeft = 15;
+        updateHudUI(`${info.shortName} (${modIndex + 1}/4) • <strong>${secLeft}s</strong>`, false);
+
+        tourTimer = setInterval(() => {
+          if (autoPhase !== "TOUR_MODULES") {
+            clearInterval(tourTimer);
+            return;
+          }
+
+          secLeft--;
+
+          // Faz uma rolagem suave dentro da página do módulo para mostrar o exemplo prático
+          const modPage = document.getElementById("modulePage");
+          if (secLeft <= 11 && secLeft >= 5) {
+            modPage.scrollBy({ top: 38, behavior: "smooth" });
+          } else if (secLeft === 3) {
+            modPage.scrollTo({ top: 0, behavior: "smooth" });
+          }
+
+          if (secLeft > 0) {
+            updateHudUI(`${info.shortName} (${modIndex + 1}/4) • <strong>${secLeft}s</strong>`, false);
+          } else {
+            clearInterval(tourTimer);
+            tourTimer = null;
+            hideModulePage();
+            modIndex++;
+
+            if (modIndex < moduleOrder.length) {
+              updateHudUI(`Próximo módulo em <strong>1s</strong>...`, false);
+              setTimeout(() => {
+                if (autoPhase === "TOUR_MODULES") runNextModule();
+              }, 1000);
+            } else {
+              runNextModule();
+            }
+          }
+        }, 1000);
+      }
+
+      // Pausa breve de 1s mostrando os 4 cards antes de abrir o primeiro
+      updateHudUI(`Abrindo módulos em <strong>1s</strong>...`, false);
+      setTimeout(() => {
+        if (autoPhase === "TOUR_MODULES") runNextModule();
+      }, 1000);
+    }
+
+    function pauseAutopilot(reason = "Modo Auto-Play pausado") {
+      clearAllTimers();
+      autoPhase = "IDLE";
+      updateHudUI(reason, true);
+    }
+
+    function toggleAutopilot() {
+      if (autoPhase !== "IDLE") {
+        pauseAutopilot("Modo Auto-Play pausado");
+      } else {
+        startCountdown(2);
+      }
+    }
+
+    // Loop contínuo de scroll (descida normal e subida mais devagar)
+    function autoScrollLoop() {
+      if (autoPhase === "SCROLL_DOWN") {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        window.scrollBy(0, 3.4); // Velocidade de descida
+
+        if (window.scrollY >= maxScroll - 4) {
+          startModulesTour();
+        }
+      } else if (autoPhase === "SCROLL_UP") {
+        if (topHoldFrames > 0) {
+          topHoldFrames--;
+          if (topHoldFrames === 0) {
+            autoPhase = "SCROLL_DOWN";
+            updateHudUI(`Apresentação • <strong>Descendo</strong>`, false);
+          }
+        } else {
+          window.scrollBy(0, -1.7); // Subida bem mais devagar e suave até o topo
+
+          if (window.scrollY <= 3) {
+            topHoldFrames = 120; // Segura 2s no topo antes de descer novamente
+            updateHudUI(`No topo • <strong>Reiniciando ciclo...</strong>`, false);
+          }
+        }
+      }
+      requestAnimationFrame(autoScrollLoop);
+    }
+
+    // Pausa automaticamente se você usar a rodinha do mouse fora de um módulo
+    window.addEventListener("wheel", () => {
+      if (autoPhase === "SCROLL_DOWN" || autoPhase === "SCROLL_UP" || autoPhase === "COUNTDOWN") {
+        pauseAutopilot("Pausado (scroll manual)");
+      }
+    }, { passive: true });
+
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeModule();
+      if (e.key === "Escape") manualCloseModule();
+    });
+
+    // Inicia automaticamente após a tela de abertura
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        startCountdown(3);
+        requestAnimationFrame(autoScrollLoop);
+      }, 1600);
     });
   </script>
 </body>
