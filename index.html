@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aether AI — Residência Interativa & Economia Energética</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #030914;
+      --cyan: #00f5d4;
+      --blue: #0066ff;
+      --purple: #7b2cbf;
+      --light: #eef4f8;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg-dark);
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* 1. TELA DE ABERTURA (LOADER) */
+    .loader-screen {
+      position: fixed;
+      inset: 0;
+      background: #020813;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      animation: hideLoader 0.8s cubic-bezier(0.77, 0, 0.175, 1) 1.4s forwards;
+    }
+
+    .loader-logo {
+      font-family: 'Anton', sans-serif;
+      font-size: 4.2rem;
+      letter-spacing: 4px;
+      color: var(--cyan);
+      text-shadow: 0 0 35px rgba(0, 245, 212, 0.65);
+    }
+
+    .loader-sub {
+      font-size: 0.85rem;
+      letter-spacing: 3px;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+
+    .loader-bar {
+      width: 240px;
+      height: 5px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .loader-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--cyan);
+      animation: fillBar 1.2s ease-out forwards;
+    }
+
+    @keyframes fillBar { to { width: 100%; } }
+    @keyframes hideLoader {
+      to { transform: translateY(-100%); pointer-events: none; }
+    }
+
+    /* CABEÇALHO FIXO EM PÉ */
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 24px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      mix-blend-mode: difference;
+    }
+
+    .brand {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.9rem;
+      letter-spacing: 2px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand::before {
+      content: '';
+      width: 12px;
+      height: 12px;
+      background: var(--cyan);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* PALCO PRINCIPAL PINADO (SCROLL INTERATIVO) */
+    .scrolly-wrapper {
+      height: 480vh;
+      position: relative;
+    }
+
+    .sticky-viewport {
+      position: sticky;
+      top: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #082046 0%, #030914 80%);
+      transition: background 0.5s ease;
+    }
+
+    /* TEXTOS GIGANTES DE FUNDO */
+    .giant-bg-text {
+      position: absolute;
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(7.5rem, 18.5vw, 19rem);
+      line-height: 0.86;
+      letter-spacing: 2px;
+      text-align: center;
+      text-transform: uppercase;
+      user-select: none;
+      pointer-events: none;
+      z-index: 1;
+      width: 100vw;
+      padding: 0 2vw;
+    }
+
+    #text-scene-1 { color: #ffffff; }
+    #text-scene-2 { color: #0b192c; opacity: 0; transform: scale(0.8); }
+    #text-scene-3 { color: var(--cyan); opacity: 0; transform: scale(0.8); }
+
+    /* MAQUETE 3D MENOR E CENTRALIZADA */
+    .floating-house {
+      position: relative;
+      z-index: 5;
+      width: min(310px, 44vw);
+      filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.9));
+      will-change: transform;
+    }
+
+    /* DEIXA A FOTO 100% RETA EM PÉ AUTOMATICAMENTE */
+    .floating-house img {
+      width: 100%;
+      height: auto;
+      border-radius: 24px;
+      display: block;
+      transform: rotate(-90deg);
+    }
+
+    /* NÚCLEO AETHER AI (ONDE A RESIDÊNCIA ENCAIXA NO SCROLL) */
+    .ai-core-base {
+      position: absolute;
+      bottom: 6%;
+      z-index: 4;
+      width: min(560px, 90vw);
+      padding: 22px 30px;
+      background: linear-gradient(135deg, #0066ff, #00f5d4);
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 245, 212, 0.45);
+      opacity: 0;
+      transform: translateY(120px) scale(0.8);
+      border: 3px solid #fff;
+    }
+
+    .ai-core-base span {
+      font-family: 'Anton', sans-serif;
+      font-size: 2.2rem;
+      color: #030914;
+      letter-spacing: 1px;
+      line-height: 1.1;
+    }
+
+    .ai-core-base small {
+      font-weight: 700;
+      color: #030914;
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    /* PARTÍCULAS DE ENERGIA NA FRENTE DE TUDO (PARALLAX 3D) */
+    .particle {
+      position: absolute;
+      z-index: 10;
+      background: var(--cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 18px var(--cyan);
+      pointer-events: none;
+    }
+
+    .p1 { width: 18px; height: 18px; top: 20%; left: 16%; filter: blur(1px); }
+    .p2 { width: 28px; height: 28px; top: 72%; left: 13%; filter: blur(3px); background: #00bbf9; }
+    .p3 { width: 14px; height: 14px; top: 24%; right: 18%; }
+    .p4 { width: 32px; height: 32px; bottom: 18%; right: 15%; filter: blur(4px); }
+    .p5 { width: 20px; height: 20px; top: 55%; right: 26%; filter: blur(1px); background: #fff; }
+
+    /* FAIXA HORIZONTAL INFINITA */
+    .marquee-strip {
+      background: var(--cyan);
+      color: #030914;
+      padding: 18px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      font-family: 'Anton', sans-serif;
+      font-size: 2.3rem;
+      letter-spacing: 2px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .marquee-track {
+      display: inline-block;
+      animation: marqueeAnim 14s linear infinite;
+    }
+
+    @keyframes marqueeAnim {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* SEÇÃO EDITORIAL CLARA (PROPÓSITO + CÁLCULO REAL DO PROJETO) */
+    .manifesto-section {
+      background: #f4f7fb;
+      color: #0b192c;
+      padding: 100px 8vw;
+      position: relative;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 48px;
+      align-items: center;
+    }
+
+    .manifesto-section h2 {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(2.8rem, 6vw, 5.2rem);
+      line-height: 0.95;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .manifesto-section p {
+      font-size: 1.15rem;
+      line-height: 1.6;
+      color: #334155;
+    }
+
+    .formula-box {
+      background: #030914;
+      color: #fff;
+      padding: 36px;
+      border-radius: 24px;
+      border-left: 6px solid var(--cyan);
+      box-shadow: 0 20px 40px rgba(3, 9, 20, 0.15);
+    }
+
+    .formula-box span {
+      color: var(--cyan);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .formula-box h3 {
+      font-size: 1.45rem;
+      margin: 12px 0;
+      line-height: 1.4;
+    }
+
+    .formula-box p {
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+
+    /* GRID FINAL DE CARDS COLORIDOS (CLICÁVEIS) */
+    .cards-showcase {
+      background: #030914;
+      padding: 100px 6vw;
+      position: relative;
+      z-index: 20;
+    }
+
+    .cards-intro {
+      max-width: 1280px;
+      margin: 0 auto 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .cards-intro h2 {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .cards-intro span {
+      color: var(--cyan);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 24px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .product-card {
+      border-radius: 26px;
+      padding: 36px 28px;
+      min-height: 390px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.35s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .product-card:hover {
+      transform: translateY(-14px) scale(1.03);
+      box-shadow: 0 25px 50px rgba(0, 245, 212, 0.2);
+    }
+
+    .card-cyan   { background: linear-gradient(160deg, #00f5d4, #00bbf9); color: #030914; }
+    .card-blue   { background: linear-gradient(160deg, #0066ff, #003399); color: #ffffff; }
+    .card-purple { background: linear-gradient(160deg, #9b5de5, #5a189a); color: #ffffff; }
+    .card-amber  { background: linear-gradient(160deg, #fee440, #f15bb5); color: #030914; }
+
+    .product-card .tag {
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.85;
+    }
+
+    .product-card h3 {
+      font-family: 'Anton', sans-serif;
+      font-size: 2.5rem;
+      line-height: 1.02;
+      text-transform: uppercase;
+      margin: 16px 0;
+    }
+
+    .product-card p {
+      font-size: 0.98rem;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .card-cta {
+      margin-top: 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding-top: 14px;
+      border-top: 1px solid currentColor;
+      opacity: 0.9;
+    }
+
+    /* PÁGINA INTERNA DE INFORMAÇÃO DE CADA MÓDULO (TELA CHEIA) */
+    .module-page {
+      position: fixed;
+      inset: 0;
+      background: #030914;
+      z-index: 500;
+      overflow-y: auto;
+      padding: 40px 6vw 90px;
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+
+    .module-page.active {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .module-topbar {
+      max-width: 1120px;
+      margin: 0 auto 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--cyan);
+      color: #030914;
+      transform: translateX(-4px);
+    }
+
+    .module-hero {
+      max-width: 1120px;
+      margin: 0 auto 48px;
+      padding: 48px;
+      border-radius: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .module-hero .mod-tag {
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+
+    .module-hero h1 {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      line-height: 0.95;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .module-hero p {
+      font-size: 1.2rem;
+      max-width: 720px;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    .module-body {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 28px;
+    }
+
+    .info-panel {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 32px;
+    }
+
+    .info-panel h3 {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 16px;
+    }
+
+    .info-panel ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .info-panel li {
+      color: #cbd5e1;
+      line-height: 1.55;
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .info-panel li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .example-callout {
+      max-width: 1120px;
+      margin: 28px auto 0;
+      background: linear-gradient(135deg, rgba(0, 102, 255, 0.16), rgba(0, 245, 212, 0.12));
+      border: 1px solid rgba(0, 245, 212, 0.35);
+      border-radius: 24px;
+      padding: 32px;
+    }
+
+    .example-callout h4 {
+      font-size: 1.15rem;
+      color: var(--cyan);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .example-callout p {
+      color: #e2e8f0;
+      line-height: 1.65;
+      font-size: 1.05rem;
+    }
+
+    .module-nav-footer {
+      max-width: 1120px;
+      margin: 40px auto 0;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. LOADER DE ABERTURA -->
+  <div class="loader-screen">
+    <div class="loader-logo">AETHER AI</div>
+    <div class="loader-sub">Inteligência & Sustentabilidade</div>
+    <div class="loader-bar"><div class="loader-fill"></div></div>
+  </div>
+
+  <!-- CABEÇALHO EM PÉ -->
+  <header>
+    <div class="brand">AETHER AI</div>
+    <div style="font-weight: 700; letter-spacing: 1px; font-size: 0.9rem;">GTI • PLANEJAMENTO ENERGÉTICO</div>
+  </header>
+
+  <!-- 2. PALCO PRINCIPAL COM ANIMAÇÃO PRESA NO SCROLL -->
+  <section class="scrolly-wrapper" id="scrolly">
+    <div class="sticky-viewport" id="viewport">
+
+      <!-- TEXTOS GIGANTES POR TRÁS DA RESIDÊNCIA -->
+      <h1 class="giant-bg-text" id="text-scene-1">COMPREENDA<br>SUAS<br>ESCOLHAS</h1>
+      <h2 class="giant-bg-text" id="text-scene-2">CASA OU<br>APARTAMENTO<br>EM 3D</h2>
+      <h2 class="giant-bg-text" id="text-scene-3">A IA ENTRA<br>POR AQUI</h2>
+
+      <!-- MAQUETE 3D RETA E MENOR FLUTUANDO NA FRENTE DO TEXTO -->
+      <div class="floating-house" id="houseObj">
+        <img src="aether.png" alt="Maquete Residencial Aether AI">
+      </div>
+
+      <!-- NÚCLEO AETHER AI (ONDE A RESIDÊNCIA ENCAIXA NO SCROLL) -->
+      <div class="ai-core-base" id="aiCore">
+        <span>NÚCLEO AETHER AI</span>
+        <small>Uma residência de exemplo para compreender escolhas e planejar hábitos</small>
+      </div>
+
+      <!-- PARTÍCULAS DE ENERGIA NA FRENTE (PARALLAX 3D) -->
+      <div class="particle p1"></div>
+      <div class="particle p2"></div>
+      <div class="particle p3"></div>
+      <div class="particle p4"></div>
+      <div class="particle p5"></div>
+
+    </div>
+  </section>
+
+  <!-- 3. FAIXA HORIZONTAL INFINITA -->
+  <div class="marquee-strip">
+    <div class="marquee-track">
+      RESIDÊNCIA INTERATIVA 3D • ASSISTENTE IA LOCAL • MEU PLANO DE ECONOMIA • SIMULAÇÃO EM KWH • RESIDÊNCIA INTERATIVA 3D • ASSISTENTE IA LOCAL • MEU PLANO DE ECONOMIA • SIMULAÇÃO EM KWH •
+    </div>
+  </div>
+
+  <!-- 4. SEÇÃO EDITORIAL CLARA (PROPÓSITO + CÁLCULO REAL DO PROJETO) -->
+  <section class="manifesto-section">
+    <div>
+      <h2>DO CONSUMO<br>INVISÍVEL À<br>META REAL</h2>
+      <p>Transforme a conta de energia em algo visual e interativo. Monte seus cômodos, cadastre aparelhos como chuveiro, geladeira e ar-condicionado, e simule quanto economizar ajustando seus hábitos diários.</p>
+    </div>
+
+    <div class="formula-box">
+      <span>Motor de Cálculo Energético</span>
+      <h3>kWh/mês = (Potência W ÷ 1.000) × Horas/dia × 30</h3>
+      <p>Simulação transparente com validação de operações no backend FastAPI + SQLite e persistência completa da sua planta residencial.</p>
+    </div>
+  </section>
+
+  <!-- 5. GRID FINAL DE CARDS COLORIDOS CLICÁVEIS -->
+  <section class="cards-showcase" id="modulos">
+    <div class="cards-intro">
+      <h2>Arquitetura do Sistema</h2>
+      <span>Clique em um módulo para abrir a página completa →</span>
+    </div>
+
+    <div class="cards-grid">
+      <div class="product-card card-cyan" onclick="openModule('residencia')">
+        <div>
+          <span class="tag">01 • THREE.JS & BLUEPRINT3D</span>
+          <h3>RESIDÊNCIA<br>INTERATIVA</h3>
+          <p>Escolha entre casa ou apartamento, crie cômodos, adicione aparelhos e ligue ou desligue cargas na maquete 3D.</p>
+        </div>
+        <div class="card-cta">Ver detalhes do módulo →</div>
+      </div>
+
+      <div class="product-card card-blue" onclick="openModule('assistente')">
+        <div>
+          <span class="tag">02 • OLLAMA + QWEN 2.5</span>
+          <h3>ASSISTENTE<br>IA LOCAL</h3>
+          <p>Controle a maquete por linguagem natural ("Adicione uma geladeira na cozinha") sem depender de APIs externas.</p>
+        </div>
+        <div class="card-cta">Ver detalhes do módulo →</div>
+      </div>
+
+      <div class="product-card card-purple" onclick="openModule('economia')">
+        <div>
+          <span class="tag">03 • METAS FINANCEIRAS</span>
+          <h3>PLANO DE<br>ECONOMIA</h3>
+          <p>Defina o percentual de redução desejado sobre sua conta mensal e acompanhe gráficos e metas em reais.</p>
+        </div>
+        <div class="card-cta">Ver detalhes do módulo →</div>
+      </div>
+
+      <div class="product-card card-amber" onclick="openModule('controle')">
+        <div>
+          <span class="tag">04 • FASTAPI + SQLITE</span>
+          <h3>CONTROLE &<br>VALIDAÇÃO</h3>
+          <p>Backend seguro que valida cada ação da IA antes de salvar no banco e permite exportar plantas em JSON.</p>
+        </div>
+        <div class="card-cta">Ver detalhes do módulo →</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PÁGINA INTERNA DINÂMICA DE INFORMAÇÕES DE CADA CARD -->
+  <div class="module-page" id="modulePage">
+    <div class="module-topbar">
+      <button class="back-btn" onclick="closeModule()">← Voltar para a tela inicial</button>
+      <span style="font-weight: 700; letter-spacing: 1px; color: #94a3b8;">AETHER AI • DOCUMENTAÇÃO DO MÓDULO</span>
+    </div>
+
+    <div class="module-hero" id="modHero">
+      <span class="mod-tag" id="modTag"></span>
+      <h1 id="modTitle"></h1>
+      <p id="modLead"></p>
+    </div>
+
+    <div class="module-body">
+      <div class="info-panel">
+        <h3>Como Funciona</h3>
+        <ul id="modHowList"></ul>
+      </div>
+
+      <div class="info-panel">
+        <h3>Recursos & Tecnologias</h3>
+        <ul id="modTechList"></ul>
+      </div>
+    </div>
+
+    <div class="example-callout">
+      <h4 id="modExampleTitle">Exemplo Prático no Aether AI</h4>
+      <p id="modExampleText"></p>
+    </div>
+
+    <div class="module-nav-footer">
+      <button class="back-btn" onclick="closeModule()">← Voltar para todos os módulos</button>
+      <button class="back-btn" id="nextModBtn">Próximo módulo →</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Flutuação contínua reta e suave da maquete 3D
+    gsap.to("#houseObj", {
+      y: -14,
+      duration: 2.2,
+      repeat: -1,
+      yoyo: true,
+      ease: "sine.inOut"
+    });
+
+    // Parallax rápido das partículas na frente
+    gsap.to(".particle", {
+      y: -260,
+      ease: "none",
+      scrollTrigger: {
+        trigger: "#scrolly",
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 0.6
+      }
+    });
+
+    // TIMELINE PRINCIPAL SINCRONIZADA COM O SCROLL
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: "#scrolly",
+        start: "top top",
+        end: "bottom bottom",
+        scrub: 1
+      }
+    });
+
+    tl.to("#houseObj", {
+      scale: 1.15,
+      rotation: 0,
+      duration: 1.5
+    })
+    .to("#text-scene-1", {
+      y: -150,
+      opacity: 0,
+      scale: 1.15,
+      duration: 1.2
+    }, "<0.3")
+    .to("#viewport", {
+      background: "#e2e8f0",
+      duration: 0.8
+    })
+    .to("#text-scene-2", {
+      opacity: 1,
+      scale: 1,
+      duration: 0.8
+    }, "<")
+    .to("#houseObj", {
+      scale: 0.72,
+      y: -85,
+      rotation: 0,
+      duration: 1.5
+    }, "<")
+    .to("#aiCore", {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      duration: 1
+    }, "<0.4")
+    .to("#text-scene-2", { opacity: 0, scale: 1.2, duration: 0.6 }, "+=0.3")
+    .to("#viewport", {
+      background: "radial-gradient(circle at center, #003399 0%, #030914 85%)",
+      duration: 0.8
+    }, "<")
+    .to("#houseObj", {
+      scale: 0.52,
+      y: 12,
+      rotation: 0,
+      duration: 1.2
+    }, "<")
+    .to("#text-scene-3", {
+      opacity: 1,
+      scale: 1,
+      duration: 0.9
+    }, "<0.3");
+
+    // CONTEÚDO DAS 4 PÁGINAS DE DETALHES (BASEADO NO PROJETO AETHER AI)
+    const modulesData = {
+      residencia: {
+        tag: "MÓDULO 01 • THREE.JS & BLUEPRINT3D MODERN",
+        title: "Residência Interativa 3D",
+        lead: "Um ambiente visual onde o usuário escolhe entre casa ou apartamento, cria cômodos personalizados e enxerga o impacto energético de cada aparelho em tempo real.",
+        gradient: "linear-gradient(135deg, #00f5d4, #00bbf9)",
+        textColor: "#030914",
+        how: [
+          "Escolha independente entre dois modelos de residência: Casa ou Apartamento.",
+          "Criação e edição livre de cômodos com nomes e dimensões personalizadas.",
+          "Inserção de equipamentos como geladeira, televisão, chuveiro elétrico, ar-condicionado e lâmpadas.",
+          "Simulação interativa de ligar e desligar aparelhos para observar a variação imediata do consumo."
+        ],
+        tech: [
+          "Renderização gráfica tridimensional em tempo real usando Three.js.",
+          "Estruturação arquitetônica baseada no Blueprint3D Modern.",
+          "Parâmetros individuais de potência (W) e horas de uso diário por equipamento.",
+          "Cálculo mensal transparente: (Potência W ÷ 1.000) × Horas/dia × 30 dias."
+        ],
+        example: "Um equipamento de 1.000 W ligado por 2 horas diárias gera 60 kWh/mês (R$ 60,00 considerando tarifa ilustrativa de R$ 1,00/kWh). Na maquete, o morador testa reduzir o tempo de uso do chuveiro ou ar-condicionado e vê na hora quanto isso alivia o consumo.",
+        next: "assistente",
+        nextLabel: "02 • Assistente IA Local →"
+      },
+      assistente: {
+        tag: "MÓDULO 02 • OLLAMA + QWEN 2.5 (3B)",
+        title: "Assistente de IA Local",
+        lead: "Converse em linguagem natural para montar cômodos, adicionar equipamentos e tirar dúvidas sobre consumo sem depender de APIs pagas ou externas.",
+        gradient: "linear-gradient(135deg, #0066ff, #003399)",
+        textColor: "#ffffff",
+        how: [
+          "O usuário escreve pedidos naturais no chat, como: 'Adicione uma geladeira na cozinha'.",
+          "O seletor 'Conversar e controlar' permite escolher entre atuar na maquete fictícia ou nos dispositivos cadastrados.",
+          "Quando o pedido está ambíguo, a IA solicita esclarecimentos antes de agir.",
+          "A IA propõe uma ação estruturada que passa por verificação rigorosa antes de atualizar a interface."
+        ],
+        tech: [
+          "Execução 100% local no computador via Ollama com o modelo Qwen 2.5 de 3 bilhões de parâmetros.",
+          "Zero dependência de APIs externas como OpenAI, garantindo privacidade e autonomia.",
+          "Engenharia de prompts e exemplos estruturados para interpretação precisa de comandos.",
+          "Suporte complementar para perguntas gerais de estudos, matemática e tecnologia."
+        ],
+        example: "Ao digitar 'Coloque um ar-condicionado no quarto', o Qwen 2.5 identifica a intenção, o cômodo ('quarto') e o aparelho ('ar-condicionado'), envia a proposta estruturada ao backend e atualiza a maquete 3D automaticamente após validação.",
+        next: "economia",
+        nextLabel: "03 • Meu Plano de Economia →"
+      },
+      economia: {
+        tag: "MÓDULO 03 • PLANEJAMENTO & METAS FINANCEIRAS",
+        title: "Meu Plano de Economia",
+        lead: "Transforme a intenção de economizar energia em metas mensais e anuais claras, acompanhadas por gráficos e orientações práticas.",
+        gradient: "linear-gradient(135deg, #9b5de5, #5a189a)",
+        textColor: "#ffffff",
+        how: [
+          "Cadastro do perfil residencial: tipo de imóvel, número de moradores, valor da conta e consumo em kWh.",
+          "Definição de um percentual de economia desejado sobre a fatura mensal atual.",
+          "Geração automática de metas financeiras mensais e projeção acumulada em 12 meses.",
+          "Exibição de gráficos comparativos e recomendações focadas nos aparelhos cadastrados."
+        ],
+        tech: [
+          "Simulação comparativa de cenários (antes vs. depois da mudança de hábitos).",
+          "Identificação dos equipamentos de maior peso na fatura residencial.",
+          "Visualização acessível para aproximar conceitos de kWh do orçamento doméstico.",
+          "Integrado diretamente ao cadastro de aparelhos da residência interativa."
+        ],
+        example: "Se um morador informa uma conta mensal de R$ 200,00 e define uma meta de redução de 20%, o Aether AI estabelece o alvo de R$ 160,00/mês — mostrando uma economia projetada de R$ 40,00 por mês ou R$ 480,00 ao longo de 1 ano.",
+        next: "controle",
+        nextLabel: "04 • Controle & Validação →"
+      },
+      controle: {
+        tag: "MÓDULO 04 • PYTHON + FASTAPI + SQLITE",
+        title: "Controle, Validação & Dados",
+        lead: "Arquitetura de backend segura que impede operações inválidas da IA, garante persistência dos dados e permite exportar plantas em JSON.",
+        gradient: "linear-gradient(135deg, #fee440, #f15bb5)",
+        textColor: "#030914",
+        how: [
+          "Toda ação sugerida pela IA passa por uma camada de validação antes de tocar no banco de dados.",
+          "O backend verifica se o cômodo existe, se o aparelho pertence ao catálogo permitido e se a regra é válida.",
+          "Persistência automática de projetos, configurações, solicitações e histórico de conversas.",
+          "Exportação e importação completa de plantas residenciais no formato JSON próprio do Aether."
+        ],
+        tech: [
+          "Backend desenvolvido em Python com FastAPI para comunicação rápida e tipada.",
+          "Banco de dados relacional SQLite leve e embarcado para salvar todo o estado da aplicação.",
+          "Separação arquitetural entre interpretação (LLM) e execução segura (regras de negócio).",
+          "Base preparada para futura integração com sensores físicos de medição real."
+        ],
+        example: "Se alguém pedir no chat para adicionar um equipamento inexistente ou em um cômodo que ainda não foi criado, o FastAPI bloqueia a operação inválida, protege a integridade do SQLite e orienta o usuário a criar o cômodo primeiro.",
+        next: "residencia",
+        nextLabel: "01 • Residência Interativa →"
+      }
+    };
+
+    function openModule(key) {
+      const data = modulesData[key];
+      const page = document.getElementById("modulePage");
+      const hero = document.getElementById("modHero");
+
+      hero.style.background = data.gradient;
+      hero.style.color = data.textColor;
+
+      document.getElementById("modTag").textContent = data.tag;
+      document.getElementById("modTitle").textContent = data.title;
+      document.getElementById("modLead").textContent = data.lead;
+
+      document.getElementById("modHowList").innerHTML = data.how
+        .map(item => `<li>${item}</li>`)
+        .join("");
+
+      document.getElementById("modTechList").innerHTML = data.tech
+        .map(item => `<li>${item}</li>`)
+        .join("");
+
+      document.getElementById("modExampleText").textContent = data.example;
+
+      const nextBtn = document.getElementById("nextModBtn");
+      nextBtn.textContent = data.nextLabel;
+      nextBtn.onclick = () => {
+        page.scrollTo({ top: 0, behavior: "smooth" });
+        openModule(data.next);
+      };
+
+      page.scrollTop = 0;
+      page.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModule() {
+      document.getElementById("modulePage").classList.remove("active");
+      document.body.style.overflow = "";
+    }
+
+    // Permite fechar a página interna apertando ESC no teclado
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModule();
+    });
+  </script>
+</body>
+</html>
