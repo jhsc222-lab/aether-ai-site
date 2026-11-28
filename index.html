@@ -1013,7 +1013,7 @@
     // =========================================================
     // PILOTO AUTOMÁTICO COMPLETO:
     // 1. Contagem regressiva (3s)
-    // 2. Descida BEM DEVAGAR para ler a maquete e a seção do meio
+    // 2. Descida em ritmo intermediário (2.2px/frame)
     // 3. Entra em cada módulo por 15s e rola a tela inteira até embaixo
     // 4. Sai e sobe de volta até o início
     // =========================================================
@@ -1064,7 +1064,7 @@
             startModulesTour();
           } else {
             autoPhase = "SCROLL_DOWN";
-            updateHudUI(`Apresentação • <strong>Descendo devagar</strong>`, false);
+            updateHudUI(`Apresentação • <strong>Descendo</strong>`, false);
           }
         }
       }, 1000);
@@ -1105,8 +1105,6 @@
 
           secLeft--;
 
-          // Controla a rolagem interna completa da página do módulo:
-          // 15s-13s: lê o topo | 12s-7s: desce até o final | 6s-4s: lê o exemplo prático lá embaixo | 3s-1s: sobe ao topo
           if (secLeft === 12) moduleScrollMode = "DOWN";
           else if (secLeft === 6) moduleScrollMode = "HOLD_BOTTOM";
           else if (secLeft === 3) moduleScrollMode = "UP";
@@ -1157,8 +1155,7 @@
     function autoScrollLoop() {
       if (autoPhase === "SCROLL_DOWN") {
         const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        // Velocidade bem mais devagar (1.15px/frame) para dar tempo de ler toda a maquete e a seção do meio
-        window.scrollBy(0, 1.15);
+        window.scrollBy(0, 2.2); // Velocidade intermediária ajustada
 
         if (window.scrollY >= maxScroll - 4) {
           startModulesTour();
@@ -1179,10 +1176,10 @@
           topHoldFrames--;
           if (topHoldFrames === 0) {
             autoPhase = "SCROLL_DOWN";
-            updateHudUI(`Apresentação • <strong>Descendo devagar</strong>`, false);
+            updateHudUI(`Apresentação • <strong>Descendo</strong>`, false);
           }
         } else {
-          window.scrollBy(0, -1.5); // Subida suave até o topo
+          window.scrollBy(0, -1.6); // Subida suave até o topo
 
           if (window.scrollY <= 3) {
             topHoldFrames = 150; // Segura 2.5s no topo antes de reiniciar
