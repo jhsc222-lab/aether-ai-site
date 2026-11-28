@@ -385,7 +385,7 @@
       font-size: 0.95rem;
     }
 
-    /* GRID FINAL DE CARDS COLORIDOS (OCUPA A TELA TODA SEM BURACO PRETO) */
+    /* GRID FINAL DE CARDS COLORIDOS */
     .cards-showcase {
       background: #030914;
       min-height: 100vh;
@@ -703,14 +703,14 @@
   </section>
 
   <!-- 3. FAIXA HORIZONTAL INFINITA -->
-  <div class="marquee-strip">
+  <div class="marquee-strip" id="marqueeSection">
     <div class="marquee-track">
       RESIDÊNCIA INTERATIVA 3D • ASSISTENTE IA LOCAL • MEU PLANO DE ECONOMIA • SIMULAÇÃO EM KWH • RESIDÊNCIA INTERATIVA 3D • ASSISTENTE IA LOCAL • MEU PLANO DE ECONOMIA • SIMULAÇÃO EM KWH •
     </div>
   </div>
 
   <!-- 4. SEÇÃO EDITORIAL CLARA -->
-  <section class="manifesto-section">
+  <section class="manifesto-section" id="manifestoSection">
     <div>
       <h2>DO CONSUMO<br>INVISÍVEL À<br>META REAL</h2>
       <p>Transforme a conta de energia em algo visual e interativo. Monte seus cômodos, cadastre aparelhos como chuveiro, geladeira e ar-condicionado, e simule quanto economizar ajustando seus hábitos diários.</p>
@@ -1048,10 +1048,11 @@
     }
 
     // =========================================================
-    // PILOTO AUTOMÁTICO COMPLETO
+    // PILOTO AUTOMÁTICO COMPLETO (COM PAUSA DE 15s NO MANIFESTO)
     // =========================================================
-    let autoPhase = "IDLE"; // IDLE | COUNTDOWN | SCROLL_DOWN | TOUR_MODULES | SCROLL_UP
+    let autoPhase = "IDLE"; // IDLE | COUNTDOWN | SCROLL_TO_MANIFESTO | HOLD_MANIFESTO | SCROLL_TO_CARDS | TOUR_MODULES | SCROLL_UP
     let countdownTimer = null;
+    let manifestoTimer = null;
     let tourTimer = null;
     let topHoldFrames = 0;
     let moduleScrollMode = "HOLD_TOP"; // HOLD_TOP | DOWN | HOLD_BOTTOM | UP
@@ -1073,15 +1074,44 @@
 
     function clearAllTimers() {
       clearInterval(countdownTimer);
+      clearInterval(manifestoTimer);
       clearInterval(tourTimer);
       countdownTimer = null;
+      manifestoTimer = null;
       tourTimer = null;
+    }
+
+    function getManifestoScrollPos() {
+      return document.getElementById("marqueeSection").offsetTop;
     }
 
     function getTargetBottomScroll() {
       const modulosEl = document.getElementById("modulos");
       const maxDocScroll = document.documentElement.scrollHeight - window.innerHeight;
       return Math.min(modulosEl.offsetTop, maxDocScroll);
+    }
+
+    function startManifestoHold(seconds = 15) {
+      clearAllTimers();
+      autoPhase = "HOLD_MANIFESTO";
+      let remaining = seconds;
+      updateHudUI(`Motor de Cálculo • <strong>${remaining}s</strong>`, false);
+
+      manifestoTimer = setInterval(() => {
+        if (autoPhase !== "HOLD_MANIFESTO") {
+          clearInterval(manifestoTimer);
+          return;
+        }
+        remaining--;
+        if (remaining > 0) {
+          updateHudUI(`Motor de Cálculo • <strong>${remaining}s</strong>`, false);
+        } else {
+          clearInterval(manifestoTimer);
+          manifestoTimer = null;
+          autoPhase = "SCROLL_TO_CARDS";
+          updateHudUI(`Apresentação • <strong>Descendo</strong>`, false);
+        }
+      }, 1000);
     }
 
     function startCountdown(seconds = 3) {
@@ -1098,10 +1128,16 @@
         } else {
           clearInterval(countdownTimer);
           countdownTimer = null;
-          if (window.scrollY >= getTargetBottomScroll() - 20) {
+          const manifestoPos = getManifestoScrollPos();
+          const bottomPos = getTargetBottomScroll();
+
+          if (window.scrollY >= bottomPos - 20) {
             startModulesTour();
+          } else if (window.scrollY >= manifestoPos - 10) {
+            autoPhase = "SCROLL_TO_CARDS";
+            updateHudUI(`Apresentação • <strong>Descendo</strong>`, false);
           } else {
-            autoPhase = "SCROLL_DOWN";
+            autoPhase = "SCROLL_TO_MANIFESTO";
             updateHudUI(`Apresentação • <strong>Descendo</strong>`, false);
           }
         }
@@ -1190,7 +1226,15 @@
     }
 
     function autoScrollLoop() {
-      if (autoPhase === "SCROLL_DOWN") {
+      if (autoPhase === "SCROLL_TO_MANIFESTO") {
+        const manifestoScroll = getManifestoScrollPos();
+        window.scrollBy(0, 1.85);
+
+        if (window.scrollY >= manifestoScroll - 3) {
+          window.scrollTo(0, manifestoScroll);
+          startManifestoHold(15);
+        }
+      } else if (autoPhase === "SCROLL_TO_CARDS") {
         const targetScroll = getTargetBottomScroll();
         window.scrollBy(0, 1.85);
 
@@ -1213,7 +1257,7 @@
         if (topHoldFrames > 0) {
           topHoldFrames--;
           if (topHoldFrames === 0) {
-            autoPhase = "SCROLL_DOWN";
+            autoPhase = "SCROLL_TO_MANIFESTO";
             updateHudUI(`Apresentação • <strong>Descendo</strong>`, false);
           }
         } else {
@@ -1229,7 +1273,13 @@
     }
 
     window.addEventListener("wheel", () => {
-      if (autoPhase === "SCROLL_DOWN" || autoPhase === "SCROLL_UP" || autoPhase === "COUNTDOWN") {
+      if (
+        autoPhase === "SCROLL_TO_MANIFESTO" ||
+        autoPhase === "HOLD_MANIFESTO" ||
+        autoPhase === "SCROLL_TO_CARDS" ||
+        autoPhase === "SCROLL_UP" ||
+        autoPhase === "COUNTDOWN"
+      ) {
         pauseAutopilot("Pausado (scroll manual)");
       }
     }, { passive: true });
